@@ -1,0 +1,8 @@
+{
+  "name": "CuanTok OS",
+  "description": "A high-performance Web OS featuring AI-powered apps, 3D voxel world, and rewards system.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
