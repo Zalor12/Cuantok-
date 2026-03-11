@@ -1,6 +1,6 @@
 {
   "name": "CuanTok OS",
-  "description": "A high-performance Web OS featuring AI-powered apps, 3D voxel world, and rewards system.",
+  "description": "A high-performance Web OS featuring AI-powered apps like DUITGPT and TubeGen AI, 3D voxel world, and rewards system.",
   "requestFramePermissions": [
     "camera",
     "microphone"

@@ -8,7 +8,10 @@ import {
   Settings as SettingsIcon, 
   Globe,
   LayoutGrid,
-  X
+  X,
+  Zap,
+  Youtube,
+  BookOpen
 } from 'lucide-react';
 
 // Apps
@@ -17,6 +20,9 @@ import { VoxelApp } from './components/apps/VoxelApp';
 import { GeminiApp } from './components/apps/GeminiApp';
 import { SettingsApp } from './components/apps/SettingsApp';
 import { BrowserApp } from './components/apps/BrowserApp';
+import { DuitGPTApp } from './components/apps/DuitGPTApp';
+import { TubeGenApp } from './components/apps/TubeGenApp';
+import { TutorialApp } from './components/apps/TutorialApp';
 
 // OS Components
 import { Window } from './components/os/Window';
@@ -35,6 +41,9 @@ const APPS = [
   { id: 'cuantok', title: 'CuanTok AI', icon: <TrendingUp size={24} />, color: 'bg-emerald-500 text-black', component: <CuanTokApp /> },
   { id: 'voxel', title: 'Voxel World', icon: <Box size={24} />, color: 'bg-indigo-500 text-white', component: <VoxelApp /> },
   { id: 'gemini', title: 'Gemini AI', icon: <Sparkles size={24} />, color: 'bg-purple-500 text-white', component: <GeminiApp /> },
+  { id: 'duitgpt', title: 'DUITGPT', icon: <Zap size={24} />, color: 'bg-yellow-500 text-black', component: <DuitGPTApp /> },
+  { id: 'tubegen', title: 'TubeGen AI', icon: <Youtube size={24} />, color: 'bg-red-600 text-white', component: <TubeGenApp /> },
+  { id: 'tutorial', title: 'Tutorial', icon: <BookOpen size={24} />, color: 'bg-blue-600 text-white', component: <TutorialApp /> },
   { id: 'browser', title: 'Browser', icon: <Globe size={24} />, color: 'bg-blue-500 text-white', component: <BrowserApp /> },
   { id: 'settings', title: 'Settings', icon: <SettingsIcon size={24} />, color: 'bg-zinc-700 text-white', component: <SettingsApp /> },
 ];

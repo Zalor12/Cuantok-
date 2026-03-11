@@ -6,7 +6,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { AppState, SavedModel, VoxelData } from '../types';
-import { Box, Bird, Cat, Rabbit, Users, Code2, Wand2, Hammer, FolderOpen, ChevronUp, FileJson, History, Play, Pause, Info, Wrench, Loader2 } from 'lucide-react';
+import { Box, Bird, Cat, Rabbit, Users, Code2, Wand2, Hammer, FolderOpen, ChevronUp, FileJson, History, Play, Pause, Info, Wrench, Loader2, Moon, Sun, Bot, Home, Camera } from 'lucide-react';
 
 interface UIOverlayProps {
   voxelCount: number;
@@ -17,8 +17,9 @@ interface UIOverlayProps {
   isAutoRotate: boolean;
   isInfoVisible: boolean;
   isGenerating: boolean;
+  isNightMode: boolean;
   onDismantle: () => void;
-  onRebuild: (type: 'Eagle' | 'Cat' | 'Rabbit' | 'Twins') => void;
+  onRebuild: (type: 'Eagle' | 'Cat' | 'Rabbit' | 'Twins' | 'Robot' | 'House') => void;
   onNewScene: (type: 'Eagle') => void;
   onSelectCustomBuild: (model: SavedModel) => void;
   onSelectCustomRebuild: (model: SavedModel) => void;
@@ -27,6 +28,8 @@ interface UIOverlayProps {
   onShowJson: () => void;
   onImportJson: () => void;
   onToggleRotation: () => void;
+  onToggleNightMode: () => void;
+  onTakeScreenshot: () => void;
   onToggleInfo: () => void;
 }
 
@@ -48,6 +51,7 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
   isAutoRotate,
   isInfoVisible,
   isGenerating,
+  isNightMode,
   onDismantle,
   onRebuild,
   onNewScene,
@@ -58,6 +62,8 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
   onShowJson,
   onImportJson,
   onToggleRotation,
+  onToggleNightMode,
+  onTakeScreenshot,
   onToggleInfo
 }) => {
   const isStable = appState === AppState.STABLE;
@@ -130,6 +136,20 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
 
         {/* Utilities */}
         <div className="pointer-events-auto flex gap-2">
+            <TactileButton
+                onClick={onToggleNightMode}
+                color={isNightMode ? 'amber' : 'indigo'}
+                icon={isNightMode ? <Sun size={18} strokeWidth={2.5} /> : <Moon size={18} strokeWidth={2.5} />}
+                label={isNightMode ? "Day" : "Night"}
+                compact
+            />
+            <TactileButton
+                onClick={onTakeScreenshot}
+                color="emerald"
+                icon={<Camera size={18} strokeWidth={2.5} />}
+                label="Photo"
+                compact
+            />
             <TactileButton
                 onClick={onToggleInfo}
                 color={isInfoVisible ? 'indigo' : 'slate'}
@@ -207,6 +227,8 @@ export const UIOverlay: React.FC<UIOverlayProps> = ({
                                 <DropdownItem onClick={() => onRebuild('Cat')} icon={<Cat size={18}/>} label="Cat" />
                                 <DropdownItem onClick={() => onRebuild('Rabbit')} icon={<Rabbit size={18}/>} label="Rabbit" />
                                 <DropdownItem onClick={() => onRebuild('Twins')} icon={<Users size={18}/>} label="Eagles x2" />
+                                <DropdownItem onClick={() => onRebuild('Robot')} icon={<Bot size={18}/>} label="Robot" />
+                                <DropdownItem onClick={() => onRebuild('House')} icon={<Home size={18}/>} label="House" />
                                 <div className="h-px bg-slate-100 my-1" />
                             </>
                         )}

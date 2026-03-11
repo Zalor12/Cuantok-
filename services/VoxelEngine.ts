@@ -72,6 +72,11 @@ export class VoxelEngine {
     dirLight.shadow.camera.bottom = -40;
     this.scene.add(dirLight);
 
+    // Mouse Light
+    const mouseLight = new THREE.PointLight(0xffffff, 1, 50);
+    mouseLight.position.set(0, 10, 0);
+    this.scene.add(mouseLight);
+
     // Floor
     const planeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 1 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), planeMat);
@@ -273,6 +278,13 @@ export class VoxelEngine {
     this.controls.update();
     this.updatePhysics();
     
+    // Update mouse light position
+    const mouseLight = this.scene.children.find(c => c instanceof THREE.PointLight) as THREE.PointLight;
+    if (mouseLight) {
+        mouseLight.position.x = Math.sin(Date.now() * 0.001) * 20;
+        mouseLight.position.z = Math.cos(Date.now() * 0.001) * 20;
+    }
+
     // Optimize: only draw if moving
     if (this.state !== AppState.STABLE || this.controls.autoRotate) {
         this.draw();
@@ -293,6 +305,23 @@ export class VoxelEngine {
     if (this.controls) {
         this.controls.autoRotate = enabled;
     }
+  }
+
+  public setNightMode(isNight: boolean) {
+    const color = isNight ? CONFIG.BG_COLOR_NIGHT : CONFIG.BG_COLOR_DAY;
+    this.scene.background = new THREE.Color(color);
+    this.scene.fog = new THREE.Fog(color, 60, 140);
+    
+    // Update lights
+    this.scene.traverse((obj) => {
+        if (obj instanceof THREE.AmbientLight) {
+            obj.intensity = isNight ? 0.2 : 0.7;
+        }
+        if (obj instanceof THREE.DirectionalLight) {
+            obj.intensity = isNight ? 0.5 : 1.5;
+            obj.color.set(isNight ? 0x4444ff : 0xffffff);
+        }
+    });
   }
 
   public getJsonData(): string {
@@ -318,5 +347,14 @@ export class VoxelEngine {
     cancelAnimationFrame(this.animationId);
     this.container.removeChild(this.renderer.domElement);
     this.renderer.dispose();
+  }
+
+  public takeScreenshot() {
+    this.renderer.render(this.scene, this.camera);
+    const dataURL = this.renderer.domElement.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.download = `voxel-world-${Date.now()}.png`;
+    link.href = dataURL;
+    link.click();
   }
 }

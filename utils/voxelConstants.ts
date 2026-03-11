@@ -12,10 +12,17 @@ export const COLORS = {
   WOOD: 0x3B2F2F,
   GREEN: 0x228B22,
   TALON: 0xE5C100,
+  RED: 0xFF4444,
+  BLUE: 0x4444FF,
+  SKY: 0x87CEEB,
+  METAL: 0xA0A0A0,
+  CHROME: 0xE0E0E0,
 };
 
 export const CONFIG = {
   VOXEL_SIZE: 1,
   FLOOR_Y: -12,
-  BG_COLOR: 0xf0f2f5, // Matches Tailwind slate-100/gray-100 roughly
+  BG_COLOR_DAY: 0xf0f2f5,
+  BG_COLOR_NIGHT: 0x0a0a0a,
+  BG_COLOR: 0xf0f2f5,
 };

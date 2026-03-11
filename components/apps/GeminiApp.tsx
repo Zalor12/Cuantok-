@@ -4,10 +4,22 @@ import { GoogleGenAI } from "@google/genai";
 import { Send, Bot, User, Loader2, Sparkles } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
+const STORAGE_KEY = 'gemini_messages_v1';
+
 export const GeminiApp: React.FC = () => {
-  const [messages, setMessages] = useState<{role: 'user' | 'assistant', content: string}[]>([
-    { role: 'assistant', content: 'Halo! Saya Gemini AI. Ada yang bisa saya bantu hari ini?' }
-  ]);
+  const [messages, setMessages] = useState<{role: 'user' | 'assistant', content: string}[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error('Failed to parse Gemini messages', e);
+      }
+    }
+    return [
+      { role: 'assistant', content: 'Halo! Saya Gemini AI. Ada yang bisa saya bantu hari ini?' }
+    ];
+  });
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -16,6 +28,7 @@ export const GeminiApp: React.FC = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
 
   const handleSend = async () => {

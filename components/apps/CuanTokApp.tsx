@@ -100,6 +100,7 @@ export const CuanTokApp: React.FC = () => {
   }, [wallet]);
   
   const [watchProgress, setWatchProgress] = useState(0);
+  const [multiplier, setMultiplier] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
   const [genMessageIdx, setGenMessageIdx] = useState(0);
   const [prompt, setPrompt] = useState('');
@@ -108,6 +109,19 @@ export const CuanTokApp: React.FC = () => {
   const [withdrawMethod, setWithdrawMethod] = useState<WithdrawMethod | null>(null);
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawTarget, setWithdrawTarget] = useState('');
+  const [floatingCoins, setFloatingCoins] = useState<{ id: string, x: number, y: number, driftX: number, rotation: number }[]>([]);
+
+  // Multiplier logic
+  useEffect(() => {
+    if (activeTab === AppTab.FEED) {
+      const multInterval = setInterval(() => {
+        setMultiplier(prev => Math.min(prev + 0.1, 3));
+      }, 5000);
+      return () => clearInterval(multInterval);
+    } else {
+      setMultiplier(1);
+    }
+  }, [activeTab]);
 
   // Auto-watching simulation
   useEffect(() => {
@@ -120,12 +134,38 @@ export const CuanTokApp: React.FC = () => {
             triggerToast('Bonus Nonton +50 Koin! 🪙');
             return 0;
           }
-          return prev + 4;
+          return Math.min(prev + (2 * multiplier), 100);
         });
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [activeTab, currentVideoIdx]);
+  }, [activeTab, currentVideoIdx, multiplier]);
+
+  const boostProgress = (e: React.MouseEvent) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const id = Math.random().toString(36).substring(2, 11);
+    const driftX = (Math.random() - 0.5) * 120; // Random horizontal drift
+    const rotation = (Math.random() - 0.5) * 180; // Random rotation
+    
+    setFloatingCoins(prev => [...prev, { id, x, y, driftX, rotation }]);
+    setTimeout(() => {
+        setFloatingCoins(prev => prev.filter(c => c.id !== id));
+    }, 1000);
+
+    setWatchProgress(prev => {
+        const next = Math.min(prev + 1.5, 100);
+        if (next >= 100 && prev < 100) {
+            // Trigger reward if boost completes it
+            addReward(50, 'Bonus Menonton Video', 'watch');
+            updateTaskProgress('watch');
+            triggerToast('Bonus Nonton +50 Koin! 🪙');
+            return 0;
+        }
+        return next;
+    });
+  };
 
   const updateTaskProgress = (type: DailyTask['type']) => {
     setWallet(prev => {
@@ -325,16 +365,30 @@ export const CuanTokApp: React.FC = () => {
       {/* Viewport Content */}
       <main className="flex-1 relative">
         {activeTab === AppTab.FEED && (
-          <div className="h-full relative overflow-hidden bg-zinc-950">
+          <div className="h-full relative overflow-hidden bg-zinc-950" onClick={boostProgress}>
+            {floatingCoins.map(coin => (
+                <div 
+                    key={coin.id}
+                    className="absolute z-[60] pointer-events-none animate-coin-float"
+                    style={{ 
+                        left: coin.x, 
+                        top: coin.y,
+                        '--drift-x': `${coin.driftX}px`,
+                        '--rotation': `${coin.rotation}deg`
+                    } as any}
+                >
+                    <Coins size={28} className="text-yellow-400 drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]" />
+                </div>
+            ))}
             <video 
               key={videos[currentVideoIdx].url}
               src={videos[currentVideoIdx].url} 
               autoPlay loop muted playsInline
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover pointer-events-none"
             />
             
             {/* Mobile Interaction Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20 flex flex-col justify-end p-6 pb-28">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/20 flex flex-col justify-end p-6 pb-28 pointer-events-none">
                 <div className="flex justify-between items-end">
                     <div className="flex-1 pr-16 space-y-4">
                         <div className="flex items-center gap-3">
@@ -345,29 +399,34 @@ export const CuanTokApp: React.FC = () => {
                                 <span className="font-black text-sm">{videos[currentVideoIdx].creator}</span>
                                 <span className="text-[10px] text-emerald-400 font-bold">Verifikasied Creator</span>
                             </div>
-                            <button className="bg-white text-black text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-tight ml-2">Ikuti</button>
+                            <button className="bg-white text-black text-[10px] px-4 py-1.5 rounded-full font-black uppercase tracking-tight ml-2 pointer-events-auto">Ikuti</button>
                         </div>
                         <p className="text-sm text-zinc-100 line-clamp-2 leading-snug">{videos[currentVideoIdx].description}</p>
                         
-                        <div className="flex items-center gap-3 bg-emerald-500/10 w-fit px-5 py-2.5 rounded-2xl backdrop-blur-xl border border-emerald-500/30">
+                        <div className="flex items-center gap-3 bg-emerald-500/10 w-fit px-5 py-2.5 rounded-2xl backdrop-blur-xl border border-emerald-500/30 relative overflow-hidden">
+                            {multiplier > 1 && (
+                                <div className="absolute top-0 right-0 bg-yellow-500 text-black text-[8px] font-black px-2 py-0.5 rounded-bl-lg animate-pulse">
+                                    {multiplier.toFixed(1)}x SPEED
+                                </div>
+                            )}
                             <div className="relative w-10 h-10 flex items-center justify-center">
                                 <svg className="w-full h-full transform -rotate-90 absolute">
                                     <circle cx="20" cy="20" r="18" fill="transparent" stroke="rgba(16, 185, 129, 0.1)" strokeWidth="4" />
                                     <circle cx="20" cy="20" r="18" fill="transparent" stroke="#10b981" strokeWidth="4" 
                                         strokeDasharray={113} strokeDashoffset={113 - (113 * watchProgress) / 100}
-                                        className="transition-all duration-1000 ease-linear"
+                                        className="transition-all duration-300 ease-out"
                                     />
                                 </svg>
-                                <Coins size={16} className="text-yellow-400 animate-bounce" />
+                                <Coins size={16} className={`text-yellow-400 ${multiplier > 1.5 ? 'animate-spin' : 'animate-bounce'}`} />
                             </div>
                             <div className="flex flex-col">
                                 <span className="text-[10px] font-black text-emerald-400 uppercase">Misi Menonton</span>
-                                <span className="text-xs font-black text-white">{watchProgress}% Menuju Bonus</span>
+                                <span className="text-xs font-black text-white">{Math.floor(watchProgress)}% <span className="text-[10px] text-zinc-500 font-normal ml-1">(Tap to Boost)</span></span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex flex-col gap-7 items-center">
+                    <div className="flex flex-col gap-7 items-center pointer-events-auto">
                         <div className="flex flex-col items-center gap-1.5">
                             <div className="bg-white/10 p-4 rounded-full backdrop-blur-xl border border-white/20 active:scale-125 transition-transform">
                                 <Heart size={30} fill="white" className="text-white" />
@@ -391,7 +450,7 @@ export const CuanTokApp: React.FC = () => {
             </div>
 
             {/* Navigation Buttons */}
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-5">
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex flex-col gap-5 z-50">
                 <button onClick={() => currentVideoIdx > 0 && setCurrentVideoIdx(v => v-1)} disabled={currentVideoIdx === 0}
                     className="p-4 rounded-2xl bg-black/50 backdrop-blur-2xl border border-white/10 disabled:opacity-20 active:bg-white/20">
                     <ChevronUp size={28} />
@@ -445,7 +504,9 @@ export const CuanTokApp: React.FC = () => {
                                 <div className="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
                                     <div 
                                         className={`h-full transition-all duration-500 ${task.isCompleted ? 'bg-emerald-500' : 'bg-indigo-500'}`}
-                                        style={{ width: `${(task.progress / task.target) * 100}%` }}
+                                        style={{ 
+                                            width: `${((task.progress + (task.type === 'watch' ? watchProgress / 100 : 0)) / task.target) * 100}%` 
+                                        }}
                                     ></div>
                                 </div>
                                 {task.isCompleted && (
@@ -782,8 +843,25 @@ export const CuanTokApp: React.FC = () => {
           0% { width: 0%; }
           100% { width: 100%; }
         }
+        @keyframes coin-float {
+          0% { 
+            transform: translate(0, 0) rotate(0deg) scale(0.5); 
+            opacity: 0; 
+          }
+          15% {
+            transform: translate(0, -10px) rotate(0deg) scale(1.3);
+            opacity: 1;
+          }
+          100% { 
+            transform: translate(var(--drift-x), -200px) rotate(var(--rotation)) scale(2.5); 
+            opacity: 0; 
+          }
+        }
         .animate-progress {
           animation: progress 60s linear infinite;
+        }
+        .animate-coin-float {
+          animation: coin-float 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
       `}</style>
     </div>

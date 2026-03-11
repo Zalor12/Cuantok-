@@ -171,5 +171,127 @@ export const Generators = {
         buildMiniEagle(-10, 2, false);
         buildMiniEagle(10, -2, true);
         return Array.from(map.values());
+    },
+
+    Robot: (): VoxelData[] => {
+        const map = new Map<string, VoxelData>();
+        const CX = 0, CZ = 0, CY = CONFIG.FLOOR_Y + 1;
+        
+        // Feet
+        for (let x of [-3, 3]) {
+            for (let z of [-2, 2]) {
+                for (let y = 0; y < 2; y++) setBlock(map, CX + x, CY + y, CZ + z, COLORS.DARK);
+            }
+            for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) setBlock(map, CX + x + dx, CY, CZ + dz, COLORS.DARK);
+        }
+        
+        // Legs
+        for (let y = 2; y < 8; y++) {
+            setBlock(map, CX - 3, CY + y, CZ, COLORS.LIGHT);
+            setBlock(map, CX + 3, CY + y, CZ, COLORS.LIGHT);
+        }
+        
+        // Torso
+        for (let x = -5; x <= 5; x++) {
+            for (let y = 8; y <= 16; y++) {
+                for (let z = -3; z <= 3; z++) {
+                    const isEdge = x === -5 || x === 5 || y === 8 || y === 16 || z === -3 || z === 3;
+                    setBlock(map, CX + x, CY + y, CZ + z, isEdge ? COLORS.DARK : COLORS.LIGHT);
+                }
+            }
+        }
+        
+        // Chest Light
+        generateSphere(map, CX, CY + 12, CZ + 3, 2, COLORS.GOLD);
+        
+        // Arms
+        for (let side of [-1, 1]) {
+            const ax = CX + side * 7;
+            for (let y = 10; y <= 15; y++) {
+                for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) setBlock(map, ax + x, CY + y, CZ + z, COLORS.DARK);
+            }
+            // Forearm
+            for (let y = 5; y <= 10; y++) {
+                for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) setBlock(map, ax + x + side * (10 - y) * 0.5, CY + y, CZ + z, COLORS.LIGHT);
+            }
+        }
+        
+        // Head
+        for (let x = -3; x <= 3; x++) {
+            for (let y = 17; y <= 22; y++) {
+                for (let z = -3; z <= 3; z++) {
+                    setBlock(map, CX + x, CY + y, CZ + z, COLORS.LIGHT);
+                }
+            }
+        }
+        
+        // Eyes
+        setBlock(map, CX - 1.5, CY + 20, CZ + 3, COLORS.GOLD);
+        setBlock(map, CX + 1.5, CY + 20, CZ + 3, COLORS.GOLD);
+        
+        // Antenna
+        for (let y = 23; y <= 26; y++) setBlock(map, CX, CY + y, CZ, COLORS.DARK);
+        setBlock(map, CX, CY + 27, CZ, COLORS.WHITE);
+
+        return Array.from(map.values());
+    },
+
+    House: (): VoxelData[] => {
+        const map = new Map<string, VoxelData>();
+        const CX = 0, CZ = 0, CY = CONFIG.FLOOR_Y + 1;
+        
+        // Foundation
+        for (let x = -10; x <= 10; x++) {
+            for (let z = -10; z <= 10; z++) {
+                setBlock(map, CX + x, CY - 1, CZ + z, COLORS.DARK);
+            }
+        }
+        
+        // Walls
+        for (let x = -8; x <= 8; x++) {
+            for (let z = -8; z <= 8; z++) {
+                for (let y = 0; y <= 8; y++) {
+                    const isWall = x === -8 || x === 8 || z === -8 || z === 8;
+                    if (isWall) {
+                        // Door
+                        if (z === 8 && x >= -2 && x <= 2 && y <= 5) continue;
+                        // Windows
+                        if (y >= 3 && y <= 5 && ((x === -8 && z >= -5 && z <= -3) || (x === 8 && z >= 3 && z <= 5))) continue;
+                        
+                        setBlock(map, CX + x, CY + y, CZ + z, COLORS.WHITE);
+                    }
+                }
+            }
+        }
+        
+        // Roof
+        for (let y = 0; y <= 6; y++) {
+            const inset = y;
+            for (let x = -8 - 1 + inset; x <= 8 + 1 - inset; x++) {
+                for (let z = -8 - 1 + inset; z <= 8 + 1 - inset; z++) {
+                    setBlock(map, CX + x, CY + 9 + y, CZ + z, COLORS.WOOD);
+                }
+            }
+        }
+        
+        // Chimney
+        for (let y = 0; y < 10; y++) {
+            for (let x = 4; x <= 6; x++) {
+                for (let z = -6; z <= -4; z++) {
+                    setBlock(map, CX + x, CY + 8 + y, CZ + z, COLORS.DARK);
+                }
+            }
+        }
+        
+        // Garden
+        for (let i = 0; i < 20; i++) {
+            const rx = (Math.random() - 0.5) * 25;
+            const rz = (Math.random() - 0.5) * 25;
+            if (Math.abs(rx) > 10 || Math.abs(rz) > 10) {
+                generateSphere(map, rx, CY, rz, 1 + Math.random(), COLORS.GREEN);
+            }
+        }
+
+        return Array.from(map.values());
     }
 };

@@ -16,12 +16,29 @@ export const VoxelApp: React.FC = () => {
   const [voxelCount, setVoxelCount] = useState(0);
   const [appState, setAppState] = useState<AppState>(AppState.STABLE);
   const [currentBaseModel, setCurrentBaseModel] = useState('Eagle');
-  const [customBuilds, setCustomBuilds] = useState<SavedModel[]>([]);
-  const [customRebuilds, setCustomRebuilds] = useState<SavedModel[]>([]);
+  
+  const [customBuilds, setCustomBuilds] = useState<SavedModel[]>(() => {
+    const saved = localStorage.getItem('voxel_custom_builds');
+    return saved ? JSON.parse(saved) : [];
+  });
+  
+  const [customRebuilds, setCustomRebuilds] = useState<SavedModel[]>(() => {
+    const saved = localStorage.getItem('voxel_custom_rebuilds');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  useEffect(() => {
+    localStorage.setItem('voxel_custom_builds', JSON.stringify(customBuilds));
+  }, [customBuilds]);
+
+  useEffect(() => {
+    localStorage.setItem('voxel_custom_rebuilds', JSON.stringify(customRebuilds));
+  }, [customRebuilds]);
   
   const [isAutoRotate, setIsAutoRotate] = useState(true);
   const [isInfoVisible, setIsInfoVisible] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isNightMode, setIsNightMode] = useState(false);
   
   const [promptModal, setPromptModal] = useState<{isOpen: boolean, mode: 'create' | 'morph'}>({
     isOpen: false,
@@ -44,8 +61,13 @@ export const VoxelApp: React.FC = () => {
       
       // Auto-hide info after 5 seconds
       const timer = setTimeout(() => setIsInfoVisible(false), 5000);
+
+      const handleResize = () => engineRef.current?.handleResize();
+      window.addEventListener('resize', handleResize);
+
       return () => {
           clearTimeout(timer);
+          window.removeEventListener('resize', handleResize);
           engineRef.current?.cleanup();
       };
     }
@@ -53,7 +75,7 @@ export const VoxelApp: React.FC = () => {
 
   const handleDismantle = () => engineRef.current?.dismantle();
   
-  const handleRebuild = (type: 'Eagle' | 'Cat' | 'Rabbit' | 'Twins') => {
+  const handleRebuild = (type: 'Eagle' | 'Cat' | 'Rabbit' | 'Twins' | 'Robot' | 'House') => {
     const data = Generators[type]();
     engineRef.current?.rebuild(data);
     setCurrentBaseModel(type);
@@ -143,6 +165,7 @@ export const VoxelApp: React.FC = () => {
         isAutoRotate={isAutoRotate}
         isInfoVisible={isInfoVisible}
         isGenerating={isGenerating}
+        isNightMode={isNightMode}
         onDismantle={handleDismantle}
         onRebuild={handleRebuild}
         onNewScene={handleNewScene}
@@ -160,6 +183,12 @@ export const VoxelApp: React.FC = () => {
           setIsAutoRotate(newState);
           engineRef.current?.setAutoRotate(newState);
         }}
+        onToggleNightMode={() => {
+          const newState = !isNightMode;
+          setIsNightMode(newState);
+          engineRef.current?.setNightMode(newState);
+        }}
+        onTakeScreenshot={() => engineRef.current?.takeScreenshot()}
         onToggleInfo={() => setIsInfoVisible(!isInfoVisible)}
       />
 
